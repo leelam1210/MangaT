@@ -55,7 +55,9 @@ cd runtime
 bash Unix-Start.sh
 ```
 
-Dùng `bash` phía trước vì script có thể chưa có quyền thực thi (`Permission denied`). Cửa sổ MangaT hiện sau vài giây. Để dừng app, nhấn **Ctrl+C** trong terminal đã chạy lệnh.
+Dùng `bash` phía trước vì script có thể chưa có quyền thực thi (`Permission denied`). Cửa sổ MangaT hiện sau vài giây. Để dừng app, đóng cửa sổ hoặc nhấn **Ctrl+C** trong terminal đã chạy lệnh (Ctrl+C đóng cửa sổ; nếu đang dịch, app có thể mất vài giây để dừng).
+
+Không muốn gõ lệnh: sau khi cài xong, tìm **MangaT** trong menu ứng dụng của Ubuntu (script cài đã tạo sẵn mục này), có thể ghim vào thanh Dock.
 
 Nếu cửa sổ không hiện trên Wayland, thử:
 

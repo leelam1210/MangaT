@@ -523,6 +523,20 @@ def main():
 
         app.applicationStateChanged.connect(show_setup_when_active)
 
+    # Ctrl+C 退出：Qt 事件循环会阻塞 Python 信号处理，需要定时器让解释器有机会运行。
+    import signal
+
+    def _request_quit(*_args):
+        logging.info("Interrupt received; closing application")
+        main_window.close()
+        QTimer.singleShot(5000, app.quit)  # 窗口拒绝关闭时强制退出事件循环
+
+    signal.signal(signal.SIGINT, _request_quit)
+    signal.signal(signal.SIGTERM, _request_quit)
+    _signal_pump = QTimer()
+    _signal_pump.start(200)
+    _signal_pump.timeout.connect(lambda: None)
+
     # 4. 启动事件循环
     ret = app.exec()
 
