@@ -7,6 +7,7 @@ Read this router, [project status](work/STATUS.md), and [product overview](produ
 | Topic | Owning documents |
 | --- | --- |
 | Desktop app, Chrome extension, and optional research index setup | [Installation](INSTALL.md) |
+| First run from source for new users (install, start, translate, Myanmar/Lao notes) | [Quick start](QUICKSTART.md) |
 | Community installers, app shortcuts, and release checks | [Windows and Ubuntu distribution proposal](work/DISTRIBUTION.md) |
 | Audience, purpose, and non-goals | [Overview](product/OVERVIEW.md) |
 | Feature support, reader/editor split, acceptance scenarios | [Requirements](product/REQUIREMENTS.md) |
