@@ -16,10 +16,22 @@ Sau khi cài `uv`, mở terminal mới để nhận PATH. Python 3.12 do `uv` t�
 ## 2. Lấy mã và cài phụ thuộc
 
 ```bash
-git clone https://github.com/TaiThanDen/MangaT.git
+git clone --branch custom https://github.com/leelam1210/MangaT.git
 cd MangaT
 bash scripts/install_linux.sh
 ```
+
+Lệnh trên lấy nhánh `custom` của fork này (có thêm ngắt dòng Myanmar/Lào). Nếu đã clone rồi, chạy `git switch custom` để chuyển sang nhánh đó.
+
+Muốn nhận cập nhật từ bản gốc của tác giả, thêm remote `upstream` rồi gộp vào nhánh `custom`:
+
+```bash
+git remote add upstream https://github.com/TaiThanDen/MangaT.git
+git fetch upstream
+git merge upstream/main
+```
+
+Nếu `runtime/pyproject.toml` hoặc `runtime/uv.lock` thay đổi sau khi gộp, chạy lại `bash scripts/install_linux.sh`.
 
 Lệnh này cài thư viện theo `uv.lock` vào `.venv` và có thể chạy lại nếu bị ngắt giữa chừng. Máy có card NVIDIA thì xem mục chọn `cuda13.0` hoặc `cuda12.6` trong [INSTALL.md](INSTALL.md#2-cài-app-từ-terminal). Không chắc thì giữ mặc định CPU.
 
