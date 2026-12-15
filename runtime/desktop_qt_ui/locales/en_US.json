@@ -690,7 +690,6 @@
   "Symbol: Beamed sixteenth notes": "Beamed sixteenth notes",
   "Symbol: Black square": "Black square",
   "Symbol: Full-width space": "Full-width space",
-
   "Back": "Back",
   "Export Image": "Export Image",
   "Export current rendered image": "Export current rendered image",
@@ -1786,5 +1785,11 @@
   "Preparing download…": "Preparing download…",
   "Downloading the embedding database…": "Downloading the embedding database…",
   "Extracting the embedding database…": "Extracting the embedding database…",
-  "Downloading files for local embedding…": "Downloading files for local embedding…"
+  "Downloading files for local embedding…": "Downloading files for local embedding…",
+  "Stage: detecting text": "Detecting text",
+  "Stage: recognizing text": "Recognizing text",
+  "Stage: translating": "Translating",
+  "Stage: refining mask": "Refining mask",
+  "Stage: removing original text": "Removing original text",
+  "Stage: rendering text": "Rendering text"
 }

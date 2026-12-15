@@ -1677,5 +1677,11 @@
   "Test embedding connection": "测试嵌入连接",
   "Check embedding connection settings": "请检查所选服务商的账户 ID、API 密钥或 API 地址。",
   "Embedding connection saved": "嵌入连接已保存。",
-  "Embedding connection did not return valid vectors": "嵌入连接未返回有效向量。"
+  "Embedding connection did not return valid vectors": "嵌入连接未返回有效向量。",
+  "Stage: detecting text": "检测文本",
+  "Stage: recognizing text": "识别文本",
+  "Stage: translating": "翻译中",
+  "Stage: refining mask": "优化蒙版",
+  "Stage: removing original text": "擦除原文",
+  "Stage: rendering text": "渲染文字"
 }

@@ -70,17 +70,19 @@ def update_workflow_mode_description(self, index: int | None = None):
 
 
 
-def update_progress(self, current: int, total: int, message: str = ""):
+def update_progress(self, current: int, total: int, message: str = "", fraction: float | None = None):
     """更新进度条。"""
-    progress_state = (int(current), int(total), str(message or ""))
+    progress_state = (int(current), int(total), str(message or ""), fraction)
     if getattr(self, "_last_progress_state", None) == progress_state:
         return
     self._last_progress_state = progress_state
 
     if total > 0:
-        self.progress_bar.setMaximum(total)
-        self.progress_bar.setValue(current)
-        percentage = int((current / total) * 100) if total > 0 else 0
+        if fraction is None:
+            fraction = current / total
+        self.progress_bar.setMaximum(1000)
+        self.progress_bar.setValue(int(min(max(fraction, 0.0), 1.0) * 1000))
+        percentage = int(min(max(fraction, 0.0), 1.0) * 100)
         self.progress_count_label.setText(f"{current}/{total} ({percentage}%)")
         if hasattr(self, "progress_info_label"):
             self.progress_info_label.setText(

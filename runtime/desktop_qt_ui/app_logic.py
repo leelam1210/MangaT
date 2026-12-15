@@ -83,6 +83,25 @@ class AppConfig:
 ARCHIVE_EXTRACT_IMAGE_DIRNAME = 'original_images'
 ARCHIVE_EXTRACT_META_FILENAME = '.extract_meta.json'
 _OPENAI_BROWSER_HEADERS = OPENAI_CURL_HEADERS
+# 进度条内部精度：每张图片拆成 PROGRESS_SCALE 份，用于显示单张图片内的阶段进度
+PROGRESS_SCALE = 1000
+# 各阶段开始时单张图片已完成的比例（按实测耗时估算：检测+OCR ≈ 15%，翻译 API ≈ 70%，修复 ≈ 12%）
+STAGE_PROGRESS_START = {
+    "detection": 0.0,
+    "ocr": 0.12,
+    "translating": 0.17,
+    "mask-generation": 0.85,
+    "inpainting": 0.87,
+    "rendering": 0.97,
+}
+STAGE_PROGRESS_LABELS = {
+    "detection": "Stage: detecting text",
+    "ocr": "Stage: recognizing text",
+    "translating": "Stage: translating",
+    "mask-generation": "Stage: refining mask",
+    "inpainting": "Stage: removing original text",
+    "rendering": "Stage: rendering text",
+}
 _GEMINI_BROWSER_HEADERS = GEMINI_CURL_HEADERS
 
 
@@ -2214,17 +2233,21 @@ class MainAppLogic(QObject):
     def on_task_progress(self, current, total, message, task_id):
         if task_id != self.current_task_id or self._shutdown_started:
             return
+        # worker 以 PROGRESS_SCALE 倍的整数发送，以便在单张图片内表达阶段进度
+        fraction = (current / total) if total > 0 else 0.0
+        current = current // PROGRESS_SCALE
+        total = total // PROGRESS_SCALE
         now = time.monotonic()
         if current <= 0 or (total > 0 and current >= total) or now - self._last_progress_log_at >= 1.0:
             self._last_progress_log_at = now
             self._ui_log(f"[Progress] {current}/{total}")
-        percentage = (current / total) * 100 if total > 0 else 0
+        percentage = fraction * 100
         self.state_manager.set_translation_progress(percentage)
         self.state_manager.set_status_message(f"[{current}/{total}] {message}")
         
         # 更新主视图的进度条
         if hasattr(self, 'main_view') and self.main_view:
-            self.main_view.update_progress(current, total, message)
+            self.main_view.update_progress(current, total, message, fraction)
 
     def on_file_completed(self, info: dict, task_id: int):
         """处理后端单张图片翻译完成并落盘的实时通知。"""
@@ -2516,6 +2539,10 @@ class TranslationWorker(QObject):
         if minutes > 0:
             return self._t("eta_minutes_seconds", minutes=minutes, seconds=secs)
         return self._t("eta_seconds", seconds=secs)
+
+    def _build_stage_progress_message(self, stage: str) -> str:
+        label = self._t(STAGE_PROGRESS_LABELS.get(stage, "Processing..."))
+        return f"{self._t('Processing...')} | {label}"
 
     def _build_eta_progress_message(
         self,
@@ -3025,6 +3052,9 @@ class TranslationWorker(QObject):
                 "skipped_count": 0,
                 "processing_started_at": None,
                 "failed_count": 0,
+                "done": 0,
+                "total": 0,
+                "stage_fraction": 0.0,
             }
 
             def emit_eta_progress(current: int, total: int):
@@ -3042,7 +3072,24 @@ class TranslationWorker(QObject):
                     skipped_count=progress_context["skipped_count"],
                     failed_count=progress_context["failed_count"],
                 )
-                progress_signal.emit(current, total, message)
+                progress_context["done"] = current
+                progress_context["stage_fraction"] = 0.0
+                progress_signal.emit(current * PROGRESS_SCALE, total * PROGRESS_SCALE, message)
+
+            def emit_stage_progress(stage: str):
+                fraction = STAGE_PROGRESS_START.get(stage)
+                total = progress_context["total"]
+                if fraction is None or total <= 0:
+                    return
+                # 同一批次内各阶段只前进不回退
+                fraction = max(fraction, progress_context["stage_fraction"])
+                progress_context["stage_fraction"] = fraction
+                done = progress_context["done"]
+                if done >= total:
+                    return
+                scaled = int((done + fraction) * PROGRESS_SCALE)
+                scaled = min(scaled, total * PROGRESS_SCALE - 1)
+                progress_signal.emit(scaled, total * PROGRESS_SCALE, self._build_stage_progress_message(stage))
             
             async def progress_hook(state: str, finished: bool):
                 try:
@@ -3062,7 +3109,10 @@ class TranslationWorker(QObject):
                                     progress_context["skipped_count"] = max(0, int(parts[5]))
                                 except (TypeError, ValueError):
                                     pass
+                            progress_context["total"] = total
                             emit_eta_progress(batch_end, total)
+                    elif state in STAGE_PROGRESS_START:
+                        emit_stage_progress(state)
                 except Exception:
                     pass  # 忽略进度更新错误，不影响翻译流程
             
@@ -3232,6 +3282,7 @@ class TranslationWorker(QObject):
             if workflow_tip:
                 self._log_info(workflow_tip)
             self._log_info('🚀 Starting translation...')
+            progress_context["total"] = total_images
             emit_eta_progress(0, total_images)
             if total_images > 0:
                 progress_context["processing_started_at"] = time.perf_counter()

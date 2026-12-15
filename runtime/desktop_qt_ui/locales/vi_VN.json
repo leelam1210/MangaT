@@ -2117,5 +2117,11 @@
   "Preparing download…": "Đang chuẩn bị tải…",
   "Downloading the embedding database…": "Đang tải kho embedding…",
   "Extracting the embedding database…": "Đang giải nén kho embedding…",
-  "Downloading files for local embedding…": "Đang tải dữ liệu để chạy embedding trên máy…"
+  "Downloading files for local embedding…": "Đang tải dữ liệu để chạy embedding trên máy…",
+  "Stage: detecting text": "Đang phát hiện chữ",
+  "Stage: recognizing text": "Đang nhận dạng chữ (OCR)",
+  "Stage: translating": "Đang dịch",
+  "Stage: refining mask": "Đang tinh chỉnh mặt nạ",
+  "Stage: removing original text": "Đang xóa chữ gốc",
+  "Stage: rendering text": "Đang vẽ chữ dịch"
 }
