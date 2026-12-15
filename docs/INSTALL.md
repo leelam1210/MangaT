@@ -69,6 +69,20 @@ Một số model phát hiện chữ, OCR và xóa chữ được tải riêng kh
 
 Trong các bản có trình kiểm tra phát hành MangaT, mục **Giới thiệu → Cập nhật phần mềm** kiểm tra bản phát hành ổn định mới nhất. Thông báo chỉ xuất hiện khi bản phát hành có số phiên bản cao hơn bản đang chạy. Với bản cài từ mã nguồn, dùng **Mở trang phát hành** để xem hướng dẫn cài đặt. [Trang phát hành MangaT](https://github.com/TaiThanDen/MangaT/releases)
 
+### macOS (Apple Silicon, thử nghiệm)
+
+`scripts/install_linux.sh` từ chối chạy trên macOS. `runtime/pyproject.toml` có nhóm phụ thuộc `metal` cho Apple Silicon (PyTorch dùng MPS) và đã loại onnxruntime GPU không hỗ trợ trên Mac. Hướng dẫn này chưa được kiểm chứng trên Mac thật, và Mac Intel chưa được xác nhận.
+
+```bash
+brew install git uv
+git clone https://github.com/TaiThanDen/MangaT.git
+cd MangaT/runtime
+uv sync --no-default-groups --group metal
+uv run python -m desktop_qt_ui.main
+```
+
+Mục "Cài từ GitHub Releases" và phần đăng ký native host Chrome bên dưới chỉ được mô tả cho Windows và Ubuntu. Trên Mac, extension Chrome chưa được kiểm chứng. Nếu gặp lỗi thư viện hoặc Qt, đính kèm log trong `runtime/result/log_*.txt` khi báo lỗi và xóa khóa API trước khi gửi.
+
 ## 3. Kết nối extension Google Chrome
 
 Từ thư mục runtime, đăng ký host cho tài khoản Linux hiện tại:

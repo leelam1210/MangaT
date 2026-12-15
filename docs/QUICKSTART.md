@@ -35,6 +35,19 @@ Nếu `runtime/pyproject.toml` hoặc `runtime/uv.lock` thay đổi sau khi gộ
 
 Lệnh này cài thư viện theo `uv.lock` vào `.venv` và có thể chạy lại nếu bị ngắt giữa chừng. Máy có card NVIDIA thì xem mục chọn `cuda13.0` hoặc `cuda12.6` trong [INSTALL.md](INSTALL.md#2-cài-app-từ-terminal). Không chắc thì giữ mặc định CPU.
 
+### macOS (Apple Silicon, thử nghiệm)
+
+Script `install_linux.sh` chỉ chạy trên Linux x86-64, nên trên Mac thay bước 1 và 2 bằng các lệnh sau. Chưa kiểm chứng trên Mac thật. Mac Intel chưa được xác nhận.
+
+```bash
+brew install git uv
+git clone --branch custom https://github.com/leelam1210/MangaT.git
+cd MangaT/runtime
+uv sync --no-default-groups --group metal
+```
+
+Sau đó mở app bằng `uv run python -m desktop_qt_ui.main` trong thư mục `runtime` rồi làm tiếp từ bước 4. Bước 3 bên dưới dành cho Linux. Font Myanmar và Lào đã có trong `runtime/fonts/`.
+
 ## 3. Mở app
 
 ```bash
