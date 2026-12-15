@@ -190,7 +190,15 @@ memory_profiles/
 !dict/
 dict/*
 !dict/system_prompt_hq_format.yaml
-fonts/
+!dict/prompt_myanmar.yaml
+!dict/prompt_lao.yaml
+fonts/*
+# Bundled so Burmese/Lao render on any machine (SIL OFL 1.1, see fonts/NOTO-README.txt)
+!fonts/NotoSansMyanmar-Regular.ttf
+!fonts/NotoSansMyanmar-Bold.ttf
+!fonts/NotoSansLao-Regular.ttf
+!fonts/NotoSansLao-Bold.ttf
+!fonts/NOTO-README.txt
 
 # Ignore local wheels
 *.whl

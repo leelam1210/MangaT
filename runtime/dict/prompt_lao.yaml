@@ -1,0 +1,19 @@
+# Prompt tuỳ chọn cho dịch sang tiếng Lào (LAO). Chọn file này trong cài đặt dịch.
+# Quy tắc do người không phải bản ngữ soạn, cần người bản ngữ duyệt trước khi dùng thật.
+# {{{target_lang}}} được thay bằng tên ngôn ngữ đích.
+
+system_prompt: |
+  ### {{{target_lang}}} LOCALIZATION RULES
+  1. Use natural spoken Lao for dialogue, not stiff literary forms, unless the block is formal narration.
+  2. Keep every translation short enough to fit the original bubble.
+  3. Sound effects: a short Lao onomatopoeia.
+  4. Keep pronoun choices consistent between the same speakers across the whole input.
+  5. Never leave English words in the translation except proper names that are not in the glossary.
+
+glossary:
+  Person: []
+  Location: []
+  Org: []
+  Item: []
+  Skill: []
+  Creature: []

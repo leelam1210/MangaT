@@ -146,7 +146,9 @@ LANGDETECT_MAP = {
     'hr': 'HRV',
     'th': 'THA',
     'id': 'IND',
-    'tl': 'FIL'
+    'tl': 'FIL',
+    'my': 'MYA',
+    'lo': 'LAO'
 }
 
 async def unload(key: Translator):

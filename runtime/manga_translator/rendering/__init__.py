@@ -19,6 +19,7 @@ from ..reader_text import (
     READER_ART_OUTLINE_WIDTH,
     ReaderBalloons,
     READER_LETTERING_STYLES,
+    _set_lettering_emphasis,
     reader_lettering_sample,
     set_reader_lettering_style,
 )
@@ -54,6 +55,7 @@ from .text_render_eng import apply_manga2eng_line_breaks
 from .vietnamese_rich import prepare_dialogue_styles, repair_thousands_separator_spacing, wrap_styled_dialogue
 from .rich_text import (
     ensure_rich_text_document,
+    legacy_line_breaks_to_document,
     has_content as rich_text_has_content,
     is_rich_text_document,
     plain_equivalent_text,
@@ -1683,7 +1685,8 @@ def _layout_regions_to_font_size(
                 # 解析一次向下传实例，字号二分内不重复解析 dict。
                 rich_render_value = ensure_rich_text_document(_region_render_value(region))
                 rich_width, rich_height = line_box_width, line_box_height
-                if reader_dialogue and render_horizontally and not config.render.disable_auto_wrap:
+                sea_styled = hasattr(region, '_sea_emphasis')
+                if (reader_dialogue or sea_styled) and render_horizontally and not config.render.disable_auto_wrap:
                     if lines_fully_enclosed and len(region.lines) == 1:
                         _, _, rich_width, rich_height = find_largest_inscribed_rect(region_bubble_mask)
                     wrapped = _solve_unified_no_br_layout(
@@ -1698,7 +1701,10 @@ def _layout_regions_to_font_size(
                         config=config,
                         target_lang=region.target_lang,
                     )
-                    rich_render_value = wrap_styled_dialogue(rich_render_value, wrapped)
+                    if sea_styled:
+                        rich_render_value = _rewrap_sea_styled(region, wrapped)
+                    else:
+                        rich_render_value = wrap_styled_dialogue(rich_render_value, wrapped)
                     region.set_translation_rich(rich_render_value, sync_plain=True)
                 # 1) 未旋转外接框内能容纳的最大字号，与估算字号取 min（只收缩）
                 box_fit_font_size = calc_font_from_box(
@@ -2507,6 +2513,43 @@ def apply_reader_outline_style(region, source, cleaned, samples=None):
         region.default_stroke_width = max(region.default_stroke_width, READER_ART_OUTLINE_WIDTH)
 
 
+_SEA_FONT_FAMILIES = {'MYA': 'Noto Sans Myanmar', 'LAO': 'Noto Sans Lao'}
+# source lettering appearance -> (bold, italic)
+_SEA_EMPHASIS = {
+    'bold': (True, False),
+    'bold_italic': (True, True),
+    'plain_italic': (False, True),
+    'outlined_black': (True, False),
+    'plain_black': (False, False),
+}
+
+
+def apply_sea_lettering_style(region, source, cleaned):
+    """Myanmar/Lao: use a font that has the glyphs and copy bold/italic from the source lettering."""
+    family = _SEA_FONT_FAMILIES.get(str(region.target_lang or '').upper())
+    if not family:
+        return
+    region.font_family = family
+    appearance = reader_lettering_sample(source, cleaned, region.lines, region.fg_colors)
+    # Unrecognised source lettering: comic dialogue is usually bold italic, so default to that.
+    bold, italic = _SEA_EMPHASIS.get(appearance, (True, True))
+    logger.info(f"[SEA style] family={family} appearance={appearance} bold={bold} italic={italic} fg={tuple(region.fg_colors)} lines={len(region.lines)}")
+    region._sea_emphasis = (bold, italic)
+    if bold or italic:
+        _set_lettering_emphasis(region, bold=bold, italic=italic)
+
+
+def _rewrap_sea_styled(region, wrapped: str):
+    """Rich text is not re-wrapped for Myanmar/Lao (breaks fall inside words), so
+    break the plain text first and re-apply the region's bold/italic afterwards."""
+    bold, italic = region._sea_emphasis
+    region.translation = wrapped
+    if bold or italic:
+        _set_lettering_emphasis(region, bold=bold, italic=italic)
+    return ensure_rich_text_document(region.translation_rich if region.translation_rich is not None
+                                     else legacy_line_breaks_to_document(region.translation))
+
+
 async def dispatch(
     img: np.ndarray,
     text_regions: List[TextBlock],
@@ -2558,6 +2601,10 @@ async def dispatch(
     ):
         for region in text_regions:
             apply_reader_outline_style(region, original_img, img, config.render.mangat_reader_lettering_samples)
+
+    if original_img is not None and original_img.shape == img.shape and not skip_font_scaling:
+        for region in text_regions:
+            apply_sea_lettering_style(region, original_img, img)
 
     dst_points_list, anchor_modes, debug_img = _layout_regions_to_font_size(
         img,

@@ -31,8 +31,8 @@
   "mask_dilation_offset": 50,
   "use_custom_api_params": true,
   "translator": {
-    "translator": "openai_hq",
-    "target_lang": "CHS",
+    "translator": "gemini",
+    "target_lang": "VIN",
     "keep_lang": "none",
     "enable_streaming": false,
     "no_text_lang_skip": false,
@@ -45,7 +45,7 @@
     "convert_to_simplified": false
   },
   "ocr": {
-    "ocr": "openai_ocr",
+    "ocr": "paddleocr_latin",
     "use_hybrid_ocr": false,
     "secondary_ocr": "mocr",
     "min_text_length": 0,
@@ -65,8 +65,8 @@
     "ai_ocr_custom_prompt": null
   },
   "detector": {
-    "detector": "default",
-    "detection_size": 2048,
+    "detector": "ctd",
+    "detection_size": 1536,
     "det_rearrange_min_effective_short_side": 341,
     "text_threshold": 0.5,
     "box_threshold": 0.5,
@@ -127,11 +127,11 @@
     "upscaler": "mangajanai",
     "upscale_ratio": null,
     "realcugan_model": null,
-    "tile_size": 400,
+    "tile_size": 256,
     "revert_upscaling": false
   },
   "colorizer": {
-    "colorization_size": 2048,
+    "colorization_size": 1280,
     "denoise_sigma": 30,
     "colorizer": "none",
     "ai_colorizer_history_pages": 0
@@ -140,7 +140,7 @@
     "verbose": false,
     "attempts": 3,
     "ignore_errors": false,
-    "use_gpu": true,
+    "use_gpu": false,
     "disable_onnx_gpu": false,
     "resource_protection": true,
     "resource_cpu_percent": 85,
@@ -156,7 +156,7 @@
     "translate_json_only": false,
     "template": false,
     "save_quality": 100,
-    "batch_size": 3,
+    "batch_size": 1,
     "reader_adaptive_batch": false,
     "batch_concurrent": false,
     "free_translation": false,

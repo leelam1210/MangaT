@@ -1,0 +1,20 @@
+# Prompt tuỳ chọn cho dịch sang tiếng Myanmar (MYA). Chọn file này trong cài đặt dịch.
+# Quy tắc do người không phải bản ngữ soạn, cần người bản ngữ duyệt trước khi dùng thật.
+# {{{target_lang}}} được thay bằng tên ngôn ngữ đích.
+
+system_prompt: |
+  ### {{{target_lang}}} LOCALIZATION RULES
+  1. Use natural SPOKEN Burmese for dialogue (e.g. တယ်, ပြီ, လား, နော်, ကွ), not stiff written/literary forms (သည်, မည်, ၏) unless the block is formal narration.
+  2. Pick pronouns by relationship and tone: friends/rivals ငါ - မင်း/နင်; polite or junior-to-senior ကျွန်တော် (male) / ကျွန်မ (female) - ခင်ဗျား / ရှင်. Keep the same pairing for the same two speakers across the whole input.
+  3. Keep every translation short enough to fit the original bubble.
+  4. Sound effects: a short Burmese onomatopoeia or phonetic transliteration (1-2 words).
+  5. Never leave English words in the translation except proper names that are not in the glossary.
+  6. Write Unicode Burmese only (never Zawgyi).
+
+glossary:
+  Person: []
+  Location: []
+  Org: []
+  Item: []
+  Skill: []
+  Creature: []

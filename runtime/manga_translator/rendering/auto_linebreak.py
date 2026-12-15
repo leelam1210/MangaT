@@ -791,6 +791,11 @@ def _is_thai_lang(lang: str) -> bool:
     lang = (lang or '').lower()
     return lang in ('th', 'tha', 'th_th')
 
+
+def _is_sea_lang(lang: str) -> bool:
+    from .sea_linebreak import is_sea_lang
+    return is_sea_lang(lang or '')
+
 def _measure_horizontal_line_width(font_size: int, line_text: str, letter_spacing: float = 1.0) -> int:
     if not line_text:
         return 0
@@ -819,6 +824,25 @@ def _tokenize_thai_words(text: str) -> List[str]:
 
 def _layout_horizontal_thai(font_size: int, text: str, max_width: int, letter_spacing: float = 1.0) -> Tuple[List[str], List[int]]:
     """Thai word-level line breaking. Never split inside a token."""
+    return _layout_horizontal_tokenized(font_size, text, max_width, letter_spacing, lambda p, _limit: _tokenize_thai_words(p))
+
+
+def _layout_horizontal_sea(font_size: int, text: str, max_width: int, lang: str, letter_spacing: float = 1.0) -> Tuple[List[str], List[int]]:
+    """Myanmar/Lao: ngắt ở dấu cách, cụm quá rộng thì tách theo âm tiết (sea_linebreak)."""
+    from .sea_linebreak import tokens_for_width
+
+    def tokenize(paragraph: str, limit: int) -> List[str]:
+        return tokens_for_width(
+            paragraph, lang,
+            lambda s: _measure_horizontal_line_width(font_size, s, letter_spacing=letter_spacing),
+            limit,
+        )
+
+    return _layout_horizontal_tokenized(font_size, text, max_width, letter_spacing, tokenize)
+
+
+def _layout_horizontal_tokenized(font_size: int, text: str, max_width: int, letter_spacing: float, tokenize) -> Tuple[List[str], List[int]]:
+    """Greedy line fill over tokens from `tokenize(paragraph, width_limit)`; never splits inside a token."""
     text = _BR_RE.sub('\n', text)
     width_limit = max(1, int(max_width))
     lines: List[str] = []
@@ -830,7 +854,7 @@ def _layout_horizontal_thai(font_size: int, text: str, max_width: int, letter_sp
             widths.append(0)
             continue
 
-        tokens = _tokenize_thai_words(paragraph)
+        tokens = tokenize(paragraph, width_limit)
         if not tokens:
             lines.append(paragraph)
             widths.append(_measure_horizontal_line_width(font_size, paragraph, letter_spacing=letter_spacing))
@@ -927,6 +951,8 @@ def _calc_horizontal_layout(
         return layout_vietnamese_words(font_size, text, width, letter_spacing)
     if _is_thai_lang(target_lang or 'en_US'):
         return _layout_horizontal_thai(font_size, text, width, letter_spacing=letter_spacing)
+    if _is_sea_lang(target_lang):
+        return _layout_horizontal_sea(font_size, text, width, target_lang, letter_spacing=letter_spacing)
     if _is_korean_lang(target_lang or 'en_US'):
         return _layout_horizontal_korean(font_size, text, width, letter_spacing=letter_spacing)
     if _is_cjk_lang(target_lang or 'en_US'):

@@ -64,6 +64,8 @@ class TranslationService:
             return self.i18n.translate(key, **kwargs)
         return key
 
+    VISIBLE_TARGET_LANGUAGES = ('ENG', 'VIN', 'MYA', 'LAO')
+
     def get_available_translators(self) -> List[str]:
         if not TRANSLATOR_AVAILABLE:
             return []
@@ -71,7 +73,7 @@ class TranslationService:
 
     def get_target_languages(self) -> Dict[str, str]:
         """获取支持的目标语言列表（支持国际化）"""
-        return {
+        languages = {
             'CHS': self._t('lang_CHS'),
             'CHT': self._t('lang_CHT'),
             'CSY': self._t('lang_CSY'),
@@ -98,8 +100,13 @@ class TranslationService:
             'HRV': self._t('lang_HRV'),
             'THA': self._t('lang_THA'),
             'IND': self._t('lang_IND'),
-            'FIL': self._t('lang_FIL')
+            'FIL': self._t('lang_FIL'),
+            'MYA': self._t('lang_MYA'),
+            'LAO': self._t('lang_LAO')
         }
+        # Temporarily limit the output-language list; set to None to show every language.
+        visible = self.VISIBLE_TARGET_LANGUAGES
+        return languages if visible is None else {code: name for code, name in languages.items() if code in visible}
 
     def get_keep_languages(self) -> Dict[str, str]:
         """获取合并后保留语言过滤可选项（支持国际化）"""

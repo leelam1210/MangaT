@@ -181,6 +181,50 @@ def _build_bubble_clip_debug_image(
 
     return overlay
 
+# A detected text line whose refined mask covers less than this fraction of its box was missed by the
+# pixel-level text mask (typically text touching the page edge), so its inpainting would leave the source text.
+UNCOVERED_LINE_COVERAGE = 0.05
+UNCOVERED_LINE_EXPAND_PX = 3
+
+
+def fill_uncovered_text_lines(
+    mask: np.ndarray,
+    text_regions: List[TextBlock],
+    expand_px: int = UNCOVERED_LINE_EXPAND_PX,
+) -> Tuple[np.ndarray, int]:
+    """Add the box of every detected text line that the refined mask does not cover. Returns (mask, filled count)."""
+    h, w = mask.shape[:2]
+    filled = 0
+    for region in text_regions:
+        lines = getattr(region, 'lines', None)
+        if lines is None:
+            continue
+        try:
+            lines_arr = np.asarray(lines, dtype=np.float32)
+        except Exception:
+            continue
+        if lines_arr.ndim == 2:
+            lines_arr = lines_arr[None]
+        if lines_arr.ndim != 3:
+            continue
+        for line in lines_arr:
+            pts = np.asarray(line, dtype=np.float32).reshape(-1, 2)
+            if pts.shape[0] < 3:
+                continue
+            box = np.zeros((h, w), dtype=np.uint8)
+            cv2.fillPoly(box, [np.rint(pts).astype(np.int32)], 255)
+            area = int(np.count_nonzero(box))
+            if area == 0:
+                continue
+            if np.count_nonzero((box > 0) & (mask > 0)) >= UNCOVERED_LINE_COVERAGE * area:
+                continue
+            if expand_px > 0:
+                box = cv2.dilate(box, np.ones((2 * expand_px + 1, 2 * expand_px + 1), np.uint8))
+            mask = np.where(box > 0, 255, mask).astype(mask.dtype)
+            filled += 1
+    return mask, filled
+
+
 async def dispatch(
     text_regions: List[TextBlock],
     raw_image: np.ndarray,
@@ -214,6 +258,10 @@ async def dispatch(
     else:
         final_mask = cv2.resize(final_mask, (raw_image.shape[1], raw_image.shape[0]), interpolation = cv2.INTER_LINEAR)
         final_mask[final_mask > 0] = 255
+
+    final_mask, filled_lines = fill_uncovered_text_lines(final_mask, text_regions)
+    if filled_lines:
+        logger.info(f"Mask refinement: added {filled_lines} detected text line(s) missing from the pixel mask")
 
     if use_model_bubble_repair_intersection or limit_mask_dilation_to_bubble_mask:
         try:
